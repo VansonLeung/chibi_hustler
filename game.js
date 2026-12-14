@@ -190,6 +190,7 @@ function change(next) {
   mode = next;
   battle?.clear();
   buttons.clear();
+  for (const button of touchButtons) button.classList.remove('pressed');
   accumulator = 0;
   $('game').className = battle ? (mode === 'playing' ? 'playing' : 'stopped') : 'home';
   $('shade').hidden = ['playing', 'home'].includes(mode);
@@ -244,7 +245,7 @@ function guide() {
     ? ['◀ ▶', 'Leap', 'Light', 'Heavy', 'Dash', 'Gear']
     : ['A D', 'Space', 'J', 'K', 'L', 'E'];
   const actions = [
-    'Move left or right',
+    touchUI.matches ? 'Hold and slide to turn' : 'Move left or right',
     'Jump over danger',
     'Chain quick hits',
     'Heavy attack',
@@ -492,15 +493,39 @@ const bindings = {
   ShiftRight: 'dash',
   KeyE: 'gear',
 };
+const touchButtons = document.querySelectorAll('#touch [data-key]');
+const steer = $('steer');
+function isDirection(key) {
+  return key === 'left' || key === 'right';
+}
+function updateControls(key) {
+  if (isDirection(key)) {
+    // The most recent steering finger wins until lifted. Keep keyboard-only inputs independent.
+    let steering;
+    for (const [id, held] of buttons) {
+      if (typeof id === 'number' && isDirection(held)) steering = held;
+    }
+    for (const dir of ['left', 'right']) {
+      if (steering ? steering === dir : [...buttons.values()].includes(dir)) battle.press(dir);
+      else battle.held.delete(dir);
+    }
+  }
+  for (const button of touchButtons)
+    button.classList.toggle('pressed', battle.held.has(button.dataset.key));
+}
 function press(id, key) {
-  if (mode !== 'playing' || battle.finish) return;
+  if (mode !== 'playing' || battle.finish || buttons.get(id) === key) return;
+  buttons.delete(id);
   buttons.set(id, key);
-  battle.press(key);
+  if (!isDirection(key)) battle.press(key);
+  updateControls(key);
 }
 function release(id) {
   const key = buttons.get(id);
+  if (!key) return;
   buttons.delete(id);
-  if (![...buttons.values()].includes(key)) battle?.held.delete(key);
+  if (![...buttons.values()].includes(key)) battle.held.delete(key);
+  updateControls(key);
 }
 addEventListener('keydown', (e) => {
   if (e.altKey || e.metaKey || e.ctrlKey || e.repeat) return;
@@ -521,7 +546,7 @@ addEventListener('keydown', (e) => {
   }
 });
 addEventListener('keyup', (e) => release(e.code));
-for (const button of document.querySelectorAll('[data-key]')) {
+for (const button of touchButtons) {
   button.onpointerdown = (e) => {
     e.preventDefault();
     button.setPointerCapture(e.pointerId);
@@ -532,6 +557,14 @@ for (const button of document.querySelectorAll('[data-key]')) {
     button.onpointerup =
       (e) => release(e.pointerId);
 }
+steer.onpointermove = (e) => {
+  const key = buttons.get(e.pointerId);
+  if (!isDirection(key)) return;
+  const pad = steer.getBoundingClientRect();
+  // A little hysteresis prevents jitter when resting near the seam.
+  const offset = e.clientX - (pad.left + pad.width / 2);
+  if (Math.abs(offset) > 3) press(e.pointerId, offset < 0 ? 'left' : 'right');
+};
 $('touch').oncontextmenu = (e) => e.preventDefault();
 function autoPause() {
   if (mode === 'playing') pause();

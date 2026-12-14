@@ -96,14 +96,39 @@
         ><span><kbd>E</kbd> Pick up / Throw</span>
       </div>
       <div id="touch">
-        <div>
-          <button data-key="left" aria-label="Left">◀</button
-          ><button data-key="right" aria-label="Right">▶</button>
+        <div id="steer" role="group" aria-label="Slide to move">
+          <button data-key="left" aria-label="Left">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+          </button>
+          <button data-key="right" aria-label="Right">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+          </button>
         </div>
-        <div>
-          <button data-key="gear">Gear</button><button data-key="jump">Leap</button
-          ><button data-key="dash">Dash</button> <button data-key="heavy">Heavy</button
-          ><button data-key="light">Light</button>
+        <div id="moves">
+          <button data-key="gear">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h17l-5-5M21 16H4l5 5" /></svg>
+            Gear
+          </button>
+          <button data-key="dash">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 5 7 7-7 7m9-14 7 7-7 7" /></svg>
+            Dash
+          </button>
+          <button data-key="jump">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 11 8-8 8 8M12 4v12M5 21h14" /></svg>
+            Leap
+          </button>
+          <button data-key="heavy">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" stroke="none" d="M12 0l3 7 7-4-3 8 5 2-7 3 2 7-7-4-7 4 2-7-7-3 5-2-3-8 7 4z" />
+            </svg>
+            Heavy
+          </button>
+          <button data-key="light">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" stroke="none" d="M11 1h10l-8 9h7L5 24l5-11H3z" />
+            </svg>
+            Light
+          </button>
         </div>
       </div>
       <div id="shade" hidden>

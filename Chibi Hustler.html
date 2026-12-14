@@ -250,8 +250,7 @@ canvas {
 .still-title .home.arriving #start::after {
   animation: none;
 }
-.circle,
-#touch button {
+.circle {
   background: linear-gradient(#462c6ae8, #1c0f41eb);
   border: 0.095em solid var(--ink);
   box-shadow:
@@ -420,40 +419,117 @@ kbd {
   .playing #hints {
     display: none;
   }
+  #game:not(.home) {
+    --unit: clamp(48px, min(15.5vw, 15dvh), 92px);
+    --edge: max(0.18 * var(--unit), env(safe-area-inset-bottom));
+    --cluster-height: calc(2.35 * var(--unit));
+    /* The last gear label ends at 85% of the arena. Only overlap the empty floor. */
+    --arena-height: calc((100dvh - var(--cluster-height) - var(--edge)) / 0.85);
+    background: radial-gradient(ellipse at bottom, #583674, #211339 80%);
+  }
+  #game:not(.home) #scene {
+    bottom: max(0px, 100dvh - var(--arena-height));
+    max-height: var(--arena-height);
+    max-width: calc(var(--arena-height) * 2.15);
+    box-shadow: 0 4px 22px #15082799;
+  }
   .playing #touch {
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
     position: absolute;
-    left: 3%;
-    right: 3%;
-    bottom: max(4%, env(safe-area-inset-bottom));
+    left: max(3vw, env(safe-area-inset-left));
+    right: max(3vw, env(safe-area-inset-right));
+    bottom: var(--edge);
+    font-size: var(--unit);
     pointer-events: none;
-  }
-  #touch div {
-    display: flex;
-    gap: 1.2vw;
-    align-items: center;
+    -webkit-touch-callout: none;
   }
   #touch button {
-    font-size: clamp(11px, 1.6vw, 22px);
-    width: 4.6em;
-    height: 4.6em;
     pointer-events: auto;
     touch-action: none;
+    translate: none;
+    filter: none;
+    border: 2px solid var(--ink);
+    background: linear-gradient(#62498deb, #35225bed);
+    box-shadow:
+      inset 0 0 0 1.5px #ffffff8c,
+      inset 0 -4px 0 #260d423d,
+      0 3px 0 var(--ink),
+      0 5px 8px #16032d55;
   }
-  #touch div:first-child button {
-    font-size: clamp(18px, 2.6vw, 34px);
-    width: 3em;
-    height: 3em;
+  #touch button.pressed {
+    filter: brightness(1.2);
+    box-shadow: inset 0 0 0 3px white, 0 0 12px #fff9;
   }
-  #touch button[data-key='light'] {
-    background: #ffc42b;
+  #steer {
+    display: flex;
+    width: 2.4em;
+    height: 1.34em;
+    margin-bottom: 0.18em;
+  }
+  #steer button {
+    width: 50%;
+    font-size: 0.58em;
+    border-radius: 2em 0.35em 0.35em 2em;
+  }
+  #steer button:last-child {
+    border-radius: 0.35em 2em 2em 0.35em;
+  }
+  #steer button.pressed {
+    background: #72eaff;
     color: var(--ink);
-    font-size: clamp(13px, 1.9vw, 28px);
   }
-  #touch button[data-key='heavy'] {
-    background: #f53580;
+  #steer svg {
+    stroke-width: 4;
+  }
+  #moves {
+    position: relative;
+    width: 3.5em;
+    height: var(--cluster-height);
+  }
+  #moves button {
+    position: absolute;
+    border-radius: 50%;
+    width: var(--unit);
+    aspect-ratio: 1;
+    font-size: calc(var(--unit) * 0.22);
+    align-content: center;
+    line-height: 1.1;
+    gap: 0.08em;
+  }
+  #moves svg {
+    height: 1.55em;
+    width: 1.55em;
+    stroke-width: 3;
+  }
+  #moves [data-key='gear'] {
+    left: 0;
+    bottom: 18%;
+  }
+  #moves [data-key='dash'] {
+    right: 37%;
+    bottom: 52%;
+    background: linear-gradient(#167bac, #233d88);
+  }
+  #moves [data-key='jump'] {
+    right: 4%;
+    top: 0;
+  }
+  #moves [data-key='heavy'] {
+    right: 38%;
+    bottom: 0;
+    width: calc(var(--unit) * 1.1);
+    background: linear-gradient(#ff5984, #d7176c);
+    text-shadow: 0 1px 2px #9b003e;
+  }
+  #moves [data-key='light'] {
+    right: 0;
+    bottom: 0;
+    width: calc(var(--unit) * 1.23);
+    background: linear-gradient(#ffed75, #ffae1e);
+    color: var(--ink);
+    font-size: calc(var(--unit) * 0.26);
   }
 }
 @media (max-aspect-ratio: 1/1) {
@@ -473,24 +549,14 @@ kbd {
   #shade {
     font-size: min(5vw, 4.1vh);
   }
+  #game:not(.home) {
+    --edge: max(6dvh, env(safe-area-inset-bottom));
+  }
   .playing #touch {
-    bottom: 6%;
     align-items: center;
   }
-  #touch div:last-child {
-    width: 53vw;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 2vw;
-  }
-  #touch button {
-    font-size: 3vw;
-  }
-  #touch div:first-child button {
-    font-size: 6vw;
-  }
-  #touch button[data-key='light'] {
-    font-size: 3.5vw;
+  #steer {
+    margin-bottom: 0;
   }
 }
 @media (min-aspect-ratio: 4/5) and (max-aspect-ratio: 1/1) {
@@ -524,6 +590,12 @@ kbd {
 }
 #game:not(.home) #tools {
   font-size: min(2.05vw, 3.8vh);
+}
+@media (pointer: coarse), (max-width: 760px) {
+  #game:not(.home) #tools {
+    font-size: clamp(19px, 4dvh, 30px);
+    gap: 0.32em;
+  }
 }
 @media (max-aspect-ratio: 6/5) {
   #game:not(.home) {
@@ -576,25 +648,7 @@ kbd {
     box-shadow: 0 0 36px #180b35c9;
   }
 }
-@media (orientation: landscape) and (pointer: coarse), (orientation: landscape) and (max-width: 760px) {
-  .playing #touch {
-    bottom: max(1.45%, env(safe-area-inset-bottom));
-  }
-  #touch button {
-    width: 12.2vh;
-    height: 12.2vh;
-    font-size: min(1.7vw, 2.8vh);
-  }
-  #touch button[data-key='light'] {
-    font-size: min(2vw, 3vh);
-  }
-  #touch div:first-child button {
-    width: 12.2vh;
-    height: 12.2vh;
-    font-size: 4.35vh;
-  }
-}
-@media (max-aspect-ratio: 1/1) {
+@media (max-aspect-ratio: 1/1), (pointer: coarse), (max-width: 760px) {
   #game:not(.home):before {
     content: '';
     position: absolute;
@@ -865,14 +919,39 @@ dl.moves {
         ><span><kbd>E</kbd> Pick up / Throw</span>
       </div>
       <div id="touch">
-        <div>
-          <button data-key="left" aria-label="Left">◀</button
-          ><button data-key="right" aria-label="Right">▶</button>
+        <div id="steer" role="group" aria-label="Slide to move">
+          <button data-key="left" aria-label="Left">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+          </button>
+          <button data-key="right" aria-label="Right">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+          </button>
         </div>
-        <div>
-          <button data-key="gear">Gear</button><button data-key="jump">Leap</button
-          ><button data-key="dash">Dash</button> <button data-key="heavy">Heavy</button
-          ><button data-key="light">Light</button>
+        <div id="moves">
+          <button data-key="gear">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h17l-5-5M21 16H4l5 5" /></svg>
+            Gear
+          </button>
+          <button data-key="dash">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 5 7 7-7 7m9-14 7 7-7 7" /></svg>
+            Dash
+          </button>
+          <button data-key="jump">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 11 8-8 8 8M12 4v12M5 21h14" /></svg>
+            Leap
+          </button>
+          <button data-key="heavy">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" stroke="none" d="M12 0l3 7 7-4-3 8 5 2-7 3 2 7-7-4-7 4 2-7-7-3 5-2-3-8 7 4z" />
+            </svg>
+            Heavy
+          </button>
+          <button data-key="light">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" stroke="none" d="M11 1h10l-8 9h7L5 24l5-11H3z" />
+            </svg>
+            Light
+          </button>
         </div>
       </div>
       <div id="shade" hidden>
@@ -5588,6 +5667,7 @@ function change(next) {
   mode = next;
   battle?.clear();
   buttons.clear();
+  for (const button of touchButtons) button.classList.remove('pressed');
   accumulator = 0;
   $('game').className = battle ? (mode === 'playing' ? 'playing' : 'stopped') : 'home';
   $('shade').hidden = ['playing', 'home'].includes(mode);
@@ -5642,7 +5722,7 @@ function guide() {
     ? ['◀ ▶', 'Leap', 'Light', 'Heavy', 'Dash', 'Gear']
     : ['A D', 'Space', 'J', 'K', 'L', 'E'];
   const actions = [
-    'Move left or right',
+    touchUI.matches ? 'Hold and slide to turn' : 'Move left or right',
     'Jump over danger',
     'Chain quick hits',
     'Heavy attack',
@@ -5890,15 +5970,39 @@ const bindings = {
   ShiftRight: 'dash',
   KeyE: 'gear',
 };
+const touchButtons = document.querySelectorAll('#touch [data-key]');
+const steer = $('steer');
+function isDirection(key) {
+  return key === 'left' || key === 'right';
+}
+function updateControls(key) {
+  if (isDirection(key)) {
+    // The most recent steering finger wins until lifted. Keep keyboard-only inputs independent.
+    let steering;
+    for (const [id, held] of buttons) {
+      if (typeof id === 'number' && isDirection(held)) steering = held;
+    }
+    for (const dir of ['left', 'right']) {
+      if (steering ? steering === dir : [...buttons.values()].includes(dir)) battle.press(dir);
+      else battle.held.delete(dir);
+    }
+  }
+  for (const button of touchButtons)
+    button.classList.toggle('pressed', battle.held.has(button.dataset.key));
+}
 function press(id, key) {
-  if (mode !== 'playing' || battle.finish) return;
+  if (mode !== 'playing' || battle.finish || buttons.get(id) === key) return;
+  buttons.delete(id);
   buttons.set(id, key);
-  battle.press(key);
+  if (!isDirection(key)) battle.press(key);
+  updateControls(key);
 }
 function release(id) {
   const key = buttons.get(id);
+  if (!key) return;
   buttons.delete(id);
-  if (![...buttons.values()].includes(key)) battle?.held.delete(key);
+  if (![...buttons.values()].includes(key)) battle.held.delete(key);
+  updateControls(key);
 }
 addEventListener('keydown', (e) => {
   if (e.altKey || e.metaKey || e.ctrlKey || e.repeat) return;
@@ -5919,7 +6023,7 @@ addEventListener('keydown', (e) => {
   }
 });
 addEventListener('keyup', (e) => release(e.code));
-for (const button of document.querySelectorAll('[data-key]')) {
+for (const button of touchButtons) {
   button.onpointerdown = (e) => {
     e.preventDefault();
     button.setPointerCapture(e.pointerId);
@@ -5930,6 +6034,14 @@ for (const button of document.querySelectorAll('[data-key]')) {
     button.onpointerup =
       (e) => release(e.pointerId);
 }
+steer.onpointermove = (e) => {
+  const key = buttons.get(e.pointerId);
+  if (!isDirection(key)) return;
+  const pad = steer.getBoundingClientRect();
+  // A little hysteresis prevents jitter when resting near the seam.
+  const offset = e.clientX - (pad.left + pad.width / 2);
+  if (Math.abs(offset) > 3) press(e.pointerId, offset < 0 ? 'left' : 'right');
+};
 $('touch').oncontextmenu = (e) => e.preventDefault();
 function autoPause() {
   if (mode === 'playing') pause();

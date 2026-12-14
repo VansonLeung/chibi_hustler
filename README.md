@@ -59,7 +59,7 @@ Look for a crown and a gold health bar. One elite joins each wave from wave 3, a
 
 | Action | Keyboard | Touch |
 | --- | --- | --- |
-| Move | A / D or left / right arrows | Left / right buttons |
+| Move | A / D or left / right arrows | Hold either arrow and slide across to turn |
 | Leap | Space, W or up arrow | Leap |
 | Light combo | J | Light |
 | Heavy attack | K | Heavy |
@@ -67,7 +67,9 @@ Look for a crown and a gold health bar. One elite joins each wave from wave 3, a
 | Pick up nearby gear or throw held gear | E | Gear |
 | Pause or resume | Esc or P | Pause / Resume |
 
-Hold an attack to repeat it. Release the movement keys to aim at the nearest rival. Watch for an exclamation mark just before a rival strikes. A heavy hit can knock one rival into another. Fill the Fever meter to boost damage and double points for six seconds.
+On touchscreens, steer with your left thumb while using the action buttons with your right. If you hold both arrows, the last one pressed takes priority. Lifting that finger returns control to the first.
+
+Hold an attack to repeat it. Release movement to aim at the nearest rival. Watch for an exclamation mark just before a rival strikes. A heavy hit can knock one rival into another. Fill the Fever meter to boost damage and double points for six seconds.
 
 A gold shield means the target resisted stagger. Bosses always resist. Regular rivals always resist while preparing an attack (marked **!**) and have a 25% chance to resist each hit otherwise. Resisted hits still deal full damage and build combos and Fever, but cannot interrupt, push, launch, or disarm the target. A knockout still stops the attack.
 
