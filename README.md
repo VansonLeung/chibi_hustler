@@ -1,5 +1,7 @@
 # Chibi Hustler
 
+[Play Chibi Hustler on GitHub Pages](https://vansonleung.github.io/chibi_hustler/)
+
 Open **Chibi Hustler.html** in a browser to play offline. This single file includes the game, artwork, audio code, fonts, and font licenses. You can copy it to another computer. The high score and sound preference stay in local browser storage where available.
 
 On the title screen, Mochi waves, winks, draws back her paw and throws a punch. The two words of the logo bounce in sequence and the paw emblem sways with her wave. Move the pointer to catch her eye, or tap her for an extra punch. You can start immediately or return to the main menu after a fight to replay the entrance. The pause button beside the speaker stops title animation and saves your preference. With Reduce Motion enabled, Mochi and the logo still animate while the camera, drifting petals and full-screen transitions stay off.

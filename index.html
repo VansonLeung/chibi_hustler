@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"
+    />
+    <meta name="theme-color" content="#211337" />
+    <title>Chibi Hustler</title>
+    <link rel="icon" href="assets/head0.webp" />
+    <link rel="preload" href="assets/rooftop.webp" as="image" />
+    <link rel="preload" href="assets/title.webp" as="image" />
+    <link rel="preload" href="assets/portrait.webp" as="image" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <svg aria-hidden="true" width="0" height="0" style="position: absolute">
+      <defs>
+        <symbol id="speaker" viewBox="0 0 24 24">
+          <path d="M3 9h4l6-5v16l-6-5H3z" fill="currentColor" />
+          <path d="M16.5 8q4 4 0 8M20 5q6 7 0 14" />
+        </symbol>
+        <symbol id="silent" viewBox="0 0 24 24">
+          <path d="M3 9h4l6-5v16l-6-5H3z" fill="currentColor" />
+          <path d="m17 10 5 5m-5 0 5-5" />
+        </symbol>
+        <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5" /></symbol>
+        <symbol id="shrink" viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4" /></symbol>
+        <symbol id="pauseIcon" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="5" /></symbol>
+        <symbol id="play" viewBox="0 0 24 24">
+          <path d="M5 4Q5 1 8 3l13 8q2 1 0 2L8 21q-3 2-3-1z" fill="currentColor" stroke="none" />
+        </symbol>
+        <symbol id="trophy" viewBox="0 0 24 24">
+          <path d="M7 3h10v5q0 7-5 7T7 8zM9 21l3-2 3 2z" fill="currentColor" />
+          <path d="M7 5H2q0 7 6 7m9-7h5q0 7-6 7m-4 3v5" />
+        </symbol>
+        <symbol id="pad" viewBox="0 0 24 24">
+          <path
+            fill="currentColor"
+            stroke-width="1"
+            d="M7 5q-4 0-5 6c-3 9 0 12 5 6l1-1h8l1 1c5 6 8 3 5-6q-1-6-5-6z"
+          />
+          <path stroke="#29184c" d="M5 11h5M7.5 8.5v5m7.5-1.5h.1m2.9-2h.1" />
+        </symbol>
+        <symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18" /></symbol>
+      </defs>
+    </svg>
+    <main id="game" class="home">
+      <div id="cover"></div>
+      <canvas id="scene" width="1440" height="810" aria-label="Chibi Hustler rooftop arena"></canvas>
+      <section id="menu" aria-label="Chibi Hustler main menu">
+        <h1 class="sr">Chibi Hustler</h1>
+        <button class="big primary" id="start">
+          <span
+            ><svg><use href="#play" /></svg>Start game</span
+          >
+        </button>
+        <button class="big" id="guide">
+          <span
+            ><svg><use href="#pad" /></svg>How to play</span
+          >
+        </button>
+        <div class="record">
+          <svg><use href="#trophy" /></svg>Best <b id="best">000,000</b>
+        </div>
+      </section>
+      <button id="track" aria-label="Play title music">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M8 18V6l12-3v12M8 10l12-3" />
+          <g fill="currentColor" stroke="none">
+            <ellipse cx="5.5" cy="18" rx="4" ry="3.1" />
+            <ellipse cx="17.5" cy="15" rx="4" ry="3.1" />
+          </g>
+        </svg>
+        <span>Play music</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5l10 7L6 19zM19 5v14" /></svg>
+      </button>
+      <div id="tools">
+        <button id="titleMotion" class="circle" aria-label="Pause title animation">
+          <svg><use href="#pauseIcon" /></svg>
+        </button>
+        <button id="sound" aria-label="Mute sound" class="circle">
+          <svg><use href="#speaker" /></svg>
+        </button>
+        <button id="fullscreen" aria-label="Enter fullscreen" class="circle">
+          <svg><use href="#expand" /></svg>
+        </button>
+        <button id="pause" aria-label="Pause" class="circle" hidden>
+          <svg><use href="#pauseIcon" /></svg>
+        </button>
+      </div>
+      <div id="hints">
+        <span><kbd>A</kbd><kbd>D</kbd> Move</span><span><kbd>Space</kbd> Leap</span
+        ><span><kbd>J</kbd> Light</span><span><kbd>K</kbd> Heavy</span><span><kbd>L</kbd> Dash</span
+        ><span><kbd>E</kbd> Pick up / Throw</span>
+      </div>
+      <div id="touch">
+        <div>
+          <button data-key="left" aria-label="Left">◀</button
+          ><button data-key="right" aria-label="Right">▶</button>
+        </div>
+        <div>
+          <button data-key="gear">Gear</button><button data-key="jump">Leap</button
+          ><button data-key="dash">Dash</button> <button data-key="heavy">Heavy</button
+          ><button data-key="light">Light</button>
+        </div>
+      </div>
+      <div id="shade" hidden>
+        <section id="panel" role="dialog" aria-modal="true" aria-labelledby="heading">
+          <button id="close" class="circle" aria-label="Close">
+            <svg><use href="#cross" /></svg>
+          </button>
+          <h2 id="heading"></h2>
+          <div id="details"></div>
+          <div id="actions"></div>
+        </section>
+      </div>
+    </main>
+    <script src="combat.js"></script>
+    <script src="art.js"></script>
+    <script src="scenery.js"></script>
+    <script src="title.js"></script>
+    <script src="title-music.js"></script>
+    <script src="rock-music.js"></script>
+    <script src="game.js"></script>
+  </body>
+</html>
