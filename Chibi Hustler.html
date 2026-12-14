@@ -2203,17 +2203,20 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const touchUI = matchMedia('(pointer: coarse), (max-width:760px)');
 let arenaView = null;
 function mobileView(w, h, controlsTop, tools, left, top) {
-  // Keep the whole combat lane and the lowest pickup label above the buttons.
-  // Leave enough headroom for a full leap, even on a wide phone.
+  // Frame the scenery and size fighters with headroom for a full leap.
   const ground = Math.min(h * 0.69, ((controlsTop - 4) * 460) / (460 + 65));
   const inset = Math.max(left, w - tools.right, w * 0.025);
   const sx = Math.min((w - 2 * inset) / WIDTH, ground / 420);
   const sy = Math.min(sx * 1.12, ground / 460);
+  // Lower the combat lane without zooming the stage. On short screens pull
+  // pickups closer to the feet so their labels still clear the buttons.
+  const lane = Math.min(ground + h * 0.03, controlsTop - 4 - 44 * sy);
+  const pickupOffset = Math.min(23, (controlsTop - 4 - lane) / sy - 42);
   const tall = w < h;
   const hudScale = tall
     ? Math.min((w - 2 * left) / 930, h / 1480)
     : Math.min((w - 2 * left) / WIDTH, h / 760, (tools.left - left) / 1140);
-  return { w, h, ground, sx, sy, tall, hudScale, tools, left, top };
+  return { w, h, ground, lane, pickupOffset, sx, sy, tall, hudScale, tools, left, top };
 }
 const costumes = [
   '#83738e',
@@ -3001,7 +3004,7 @@ function fighterArt(f, t, isolated = false) {
   done();
 }
 function dropArt(d, t, near) {
-  at(d.x, FLOOR + (touchUI.matches ? 23 : 39) - d.z);
+  at(d.x, FLOOR + (arenaView?.pickupOffset ?? 39) - d.z);
   oval(0, 8 + d.z, 62, 9, '#260f424a');
   at(0, sin(t * 3 + d.x) * 4 - 8, -0.17);
   aura(0, -5, 82, 40, near ? '#54ffff' : '#ffbf1c');
@@ -3712,7 +3715,7 @@ function draw(b, t) {
   petals(b.time, w, h);
   const sx = view?.sx ?? 1,
     sy = view?.sy ?? 1;
-  at((w - WIDTH * sx) / 2, ground - FLOOR * sy, 0, sx, sy);
+  at((w - WIDTH * sx) / 2, (view?.lane ?? FLOOR) - FLOOR * sy, 0, sx, sy);
   if (b.perfectTime) {
     const u = b.perfectTime / perfectDuration;
     at(b.hero.x, FLOOR - b.hero.z - 104, reduceMotion ? 0 : u * 0.36);
