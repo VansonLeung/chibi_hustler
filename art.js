@@ -13,6 +13,20 @@ const ink = '#231035',
   tau = 2 * Math.PI;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const touchUI = matchMedia('(pointer: coarse), (max-width:760px)');
+let arenaView = null;
+function mobileView(w, h, controlsTop, tools, left, top) {
+  // Keep the whole combat lane and the lowest pickup label above the buttons.
+  // Leave enough headroom for a full leap, even on a wide phone.
+  const ground = Math.min(h * 0.69, ((controlsTop - 4) * 460) / (460 + 65));
+  const inset = Math.max(left, w - tools.right, w * 0.025);
+  const sx = Math.min((w - 2 * inset) / WIDTH, ground / 420);
+  const sy = Math.min(sx * 1.12, ground / 460);
+  const tall = w < h;
+  const hudScale = tall
+    ? Math.min((w - 2 * left) / 930, h / 1480)
+    : Math.min((w - 2 * left) / WIDTH, h / 760, (tools.left - left) / 1140);
+  return { w, h, ground, sx, sy, tall, hudScale, tools, left, top };
+}
 const costumes = [
   '#83738e',
   '#473154',
@@ -1180,6 +1194,11 @@ function meterBar(x, y, w, h, fraction, colors) {
 }
 function hud(b) {
   const p = b.hero;
+  const view = arenaView;
+  const scale = view?.hudScale ?? 1;
+  const tall = view?.tall;
+  const span = view ? (view.w - 2 * view.left) / scale : WIDTH;
+  at(view?.left ?? 0, view?.top ?? 0, 0, scale, scale);
   at(27, 23);
   path('M48 0H393L361 87H48Z', '#271646e8', '#fff0ff', 3);
   words('Mochi', 105, 19, 25, '#fff', 'left');
@@ -1209,13 +1228,19 @@ function hud(b) {
   words('DASH', 244, 131, 18, '#fff', 'left');
   meterBar(300, 124, 48, 12, 1 - p.cool / 0.68, ['#fff', '#82ffff', '#24bcff']);
   done();
-  at(720, 0);
+  const scoreX = !view ? 1160 : tall ? span - 26 : (view.tools.left - view.left) / scale - 22;
+  const scoreY = tall ? (view.tools.bottom - view.top) / scale + 20 : 24;
+  at(tall ? 205 : span / 2, tall ? 204 : 0);
   path('M-160 -4H160L128 79Q125 88 115 88H-115Q-125 88 -128 79Z', '#251341ef', '#fff4ff', 3);
   const waveLabel = String(b.wave).padStart(2, '0');
   words('WAVE  ' + waveLabel + ' / ' + waves.length, 0, 32, 35, '#ffe367', 'center', 4);
   const boss = b.activeBoss;
   const count = b.queue.length + b.enemies.filter((e) => !e.dead).length;
   words(count + (boss ? ' IN PLAY' : ' REMAINING'), 0, 66, 18, 'white');
+  done();
+  // The gap between the thumbs stays clear of fighters and wave announcements.
+  const comboY = !view ? 0 : tall ? scoreY + 78 : (view.h - view.top) / scale - 298;
+  at(tall ? span - 240 : span / 2, comboY);
   if (b.combo > 1) {
     at(0, 136, -0.055);
     c.transform(1, 0, -0.17, 1, 0, 0);
@@ -1232,18 +1257,19 @@ function hud(b) {
   }
   if (b.fever) words('FEVER  ×2', 0, 188, 38, '#ffda42', 'center', 8);
   done();
-  at(1160, 24);
+  at(scoreX, scoreY);
   words(formatScore(b.score), 0, 22, 47, '#fff', 'right', 8);
   words('BEST  ' + formatScore(Math.max(b.score, best)), 0, 67, 22, '#ffe471', 'right', 6);
   done();
   if (boss) {
-    at(1200, 144);
+    at(span - 240, scoreY + 120);
     box(-194, -21, 388, 68, 18, '#251341ee', '#ffe9fd', 2);
     words(b.stage.boss.toUpperCase(), -166, 0, 25, b.stage.color, 'left');
     words(boss.hp + ' / ' + boss.max, 166, 0, 19, '#fff', 'right');
     meterBar(-168, 18, 336, 16, boss.hp / boss.max, ['white', b.stage.color, '#bf377e']);
     done();
   }
+  at(0, tall ? 120 : 0);
   if (b.callout?.until > b.time) {
     const remaining = b.callout.until - b.time;
     at(211, 220, -0.045);
@@ -1286,8 +1312,11 @@ function hud(b) {
       y += 29;
     }
   }
+  done();
   if (b.banner > 0 || b.breakTime) {
-    at(720, 276, -0.055);
+    const bannerY = view ? (view.ground * (tall ? 0.58 : 0.46) - view.top) / scale : 276;
+    const size = view && boss ? 0.85 : 1;
+    at(span / 2, bannerY, -0.055, size, size);
     c.globalAlpha = clamp((b.breakTime || b.banner) * 3, 0, 1);
     c.transform(1, 0, -0.13, 1, 0, 0);
     const title = b.breakTime
@@ -1316,14 +1345,16 @@ function hud(b) {
     else if (!boss) words(b.stage.name.toUpperCase(), 0, -69, 30, '#92fbff', 'center', 6);
     done();
   }
+  done();
 }
-function petals(t) {
+function petals(t, w, h) {
   if (reduceMotion) return;
+  const size = Math.min(w / WIDTH, h / HEIGHT);
   for (let i = 0; i < 36; i++) {
     const x = ((((i * 463 + 1600 - t * (34 + (i % 3) * 23)) % 1600) + 1600) % 1600) - 60;
     const y = ((i * 127 + t * (27 + (i % 4) * 8)) % 880) - 40 + sin(i + t) * 15;
-    const s = 0.38 + (i % 6) * 0.15;
-    at(x, y, t + i, s, s * cos(t * 2 + i));
+    const s = (0.38 + (i % 6) * 0.15) * size;
+    at((x * w) / WIDTH, (y * h) / HEIGHT, t + i, s, s * cos(t * 2 + i));
     c.globalAlpha = 0.68;
     if (battle.chapter % 2) sparkle(0, 0, 8, battle.chapter === 1 ? '#9fffff' : '#fff391');
     else path('M-10 0Q-5 -8 10 -2 Q4 8 -10 0', battle.chapter === 2 ? '#ff8a35' : '#ffbfdc', null);
@@ -1432,20 +1463,70 @@ function danger(f) {
   if (f.boss && (a.wind - a.t <= 0.65 || ['rain', 'eclipse'].includes(a.special)))
     words(cue, 720, 265, 47, '#ffdf57', 'center', 9);
 }
-function draw(b, t) {
-  if (canvas.width !== WIDTH) {
-    canvas.width = WIDTH;
-    canvas.height = HEIGHT;
-  }
-  c.clearRect(0, 0, WIDTH, HEIGHT);
-  c.lineJoin = c.lineCap = 'round';
+function backdrop(b, w, h, ground) {
   const arena = arenas[b.chapter];
-  if (arena.naturalWidth) c.drawImage(arena, 0, 0, WIDTH, HEIGHT);
+  if (!arenaView) {
+    if (arena.naturalWidth) c.drawImage(arena, 0, 0, WIDTH, HEIGHT);
+    scenery.stage(b.chapter, b.time);
+    return;
+  }
+  // All four paintings meet the floor at the base of the railing. Crop
+  // the skyline there and extend the floor continuously under both thumbs.
+  const rail = 510;
+  const sx = Math.max(w / WIDTH, ground / FLOOR);
+  const sy = Math.min(sx, ground / (FLOOR - 120));
+  const x = (w - WIDTH * sx) / 2;
+  const horizon = ground - (FLOOR - rail) * sy;
+  if (arena.naturalWidth) {
+    const split = (arena.naturalHeight * rail) / HEIGHT;
+    c.drawImage(arena, x, horizon - rail * sy, WIDTH * sx, HEIGHT * sy);
+    c.drawImage(
+      arena,
+      0,
+      split,
+      arena.naturalWidth,
+      arena.naturalHeight - split,
+      x,
+      horizon,
+      WIDTH * sx,
+      h - horizon,
+    );
+  }
+  at(x, horizon - rail * sy, 0, sx, sy);
   scenery.stage(b.chapter, b.time);
+  done();
+}
+function draw(b, t) {
+  const view = arenaView;
+  const w = view?.w ?? WIDTH,
+    h = view?.h ?? HEIGHT;
+  const ground = view?.ground ?? FLOOR;
+  // Keep the backing buffer near the desktop pixel budget in either orientation.
+  const density = view ? Math.min(2.5, Math.sqrt((WIDTH * HEIGHT) / (w * h))) : 1;
+  const pw = Math.round(w * density),
+    ph = Math.round(h * density);
+  if (canvas.width !== pw || canvas.height !== ph) {
+    canvas.width = pw;
+    canvas.height = ph;
+  }
+  at(0, 0, 0, pw / w, ph / h);
+  c.clearRect(0, 0, w, h);
+  c.lineJoin = c.lineCap = 'round';
+  backdrop(b, w, h, ground);
+  if (b.perfectTime) {
+    c.fillStyle = '#24185d52';
+    c.fillRect(0, 0, w, h);
+  }
+  if (b.fever) {
+    c.fillStyle = '#98349125';
+    c.fillRect(0, 0, w, h);
+  }
+  petals(b.time, w, h);
+  const sx = view?.sx ?? 1,
+    sy = view?.sy ?? 1;
+  at((w - WIDTH * sx) / 2, ground - FLOOR * sy, 0, sx, sy);
   if (b.perfectTime) {
     const u = b.perfectTime / perfectDuration;
-    c.fillStyle = '#24185d52';
-    c.fillRect(0, 0, WIDTH, HEIGHT);
     at(b.hero.x, FLOOR - b.hero.z - 104, reduceMotion ? 0 : u * 0.36);
     oval(0, 0, 141, 141, '#80fbff1f', '#fff4a8', 3);
     for (let i = 0; i < 24; i++) {
@@ -1454,11 +1535,6 @@ function draw(b, t) {
     }
     done();
   }
-  if (b.fever) {
-    c.fillStyle = '#98349125';
-    c.fillRect(0, 0, WIDTH, HEIGHT);
-  }
-  petals(b.time);
   const shake = reduceMotion ? 0 : b.shake;
   at(sin(t * 174) * shake, cos(t * 147) * shake * 0.5);
   b.enemies.forEach(danger);
@@ -1571,5 +1647,7 @@ function draw(b, t) {
   }
   for (const e of b.effects) if (e.type !== 'ghost') effectArt(e);
   done();
+  done();
   hud(b);
+  done();
 }

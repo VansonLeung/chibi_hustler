@@ -409,15 +409,12 @@ kbd {
     --unit: clamp(48px, min(15.5vw, 15dvh), 92px);
     --edge: max(0.18 * var(--unit), env(safe-area-inset-bottom));
     --cluster-height: calc(2.35 * var(--unit));
-    /* The last gear label ends at 85% of the arena. Only overlap the empty floor. */
-    --arena-height: calc((100dvh - var(--cluster-height) - var(--edge)) / 0.85);
-    background: radial-gradient(ellipse at bottom, #583674, #211339 80%);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-top: env(safe-area-inset-top, 0px);
   }
   #game:not(.home) #scene {
-    bottom: max(0px, 100dvh - var(--arena-height));
-    max-height: var(--arena-height);
-    max-width: calc(var(--arena-height) * 2.15);
-    box-shadow: 0 4px 22px #15082799;
+    width: 100%;
+    height: 100%;
   }
   .playing #touch {
     display: flex;
@@ -621,28 +618,9 @@ kbd {
 }
 @media (max-aspect-ratio: 1/1) {
   #game:not(.home) #tools {
-    top: 4%;
-    right: 5%;
+    top: max(1.5%, env(safe-area-inset-top));
+    right: max(3%, env(safe-area-inset-right));
     font-size: clamp(20px, 5.6vw, 30px);
-  }
-  #game:not(.home) {
-    background:
-      radial-gradient(ellipse at bottom left, #5d3875, transparent 55%),
-      linear-gradient(#281740, #974f88 45%, #311c51);
-  }
-  .playing #scene {
-    box-shadow: 0 0 36px #180b35c9;
-  }
-}
-@media (max-aspect-ratio: 1/1), (pointer: coarse), (max-width: 760px) {
-  #game:not(.home):before {
-    content: '';
-    position: absolute;
-    inset: -15%;
-    background:
-      linear-gradient(#220d4377, #2b1845dd),
-      url(assets/arena.webp) center/cover;
-    filter: blur(14px);
   }
 }
 dl.moves {

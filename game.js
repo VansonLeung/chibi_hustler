@@ -176,16 +176,29 @@ document.addEventListener('fullscreenchange', () => {
   else icon('fullscreen', 'expand', 'Enter fullscreen');
 });
 function resize() {
-  if (!battle) {
+  if (!battle || touchUI.matches) {
     canvas.style.width = canvas.style.height = '';
+    if (mode === 'playing') {
+      const style = getComputedStyle($('game'));
+      arenaView = mobileView(
+        canvas.clientWidth,
+        canvas.clientHeight,
+        $('moves').getBoundingClientRect().top,
+        $('tools').getBoundingClientRect(),
+        parseFloat(style.getPropertyValue('--safe-left')) || 0,
+        parseFloat(style.getPropertyValue('--safe-top')) || 0,
+      );
+    }
     return;
   }
+  arenaView = null;
   const w = innerWidth,
     h = innerHeight;
   canvas.style.width = Math.min(w, h * 2.15) + 'px';
   canvas.style.height = Math.min(h, w * 0.75) + 'px';
 }
 addEventListener('resize', resize);
+touchUI.addEventListener('change', resize);
 function change(next) {
   mode = next;
   battle?.clear();
