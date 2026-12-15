@@ -619,7 +619,9 @@ const titleScene = (() => {
       sleeping = false;
     }
     if (!parts) {
-      if (![hero, sky, lettering].every((i) => i.naturalWidth)) return;
+      // WebP dimensions can arrive before the pixels. Clipping a partial
+      // download would permanently cache blank animation layers.
+      if (![hero, sky, lettering].every((i) => i.complete && i.naturalWidth > 0)) return;
       parts = makeParts();
     }
     // Reduced motion skips camera travel and the screen wipe. Only the
