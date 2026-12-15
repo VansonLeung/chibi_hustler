@@ -3,7 +3,7 @@ const fs = require('node:fs');
 process.chdir(__dirname);
 const read = (name) => fs.readFileSync(name, 'utf8');
 const data = (name) => {
-  const mime = name.endsWith('.webp') ? 'image/webp' : 'font/woff2';
+  const mime = { webp: 'image/webp', png: 'image/png', woff2: 'font/woff2' }[name.split('.').pop()];
   return 'data:' + mime + ';base64,' + fs.readFileSync('assets/' + name).toString('base64');
 };
 const sprites = Object.fromEntries(
@@ -40,8 +40,8 @@ const licenses = ['nunito', 'lilita-one']
   .map((name) => read('assets/' + name + '-LICENSE.txt'))
   .join('\n');
 const html = read('index.html')
-  .replace(/<link rel="preload"[^>]+>/g, '')
-  .replace('assets/head0.webp', sprites.head0)
+  .replace(/^ *<link rel="(?:preload|manifest)"[^>]+>\n/gm, '')
+  .replace(/href="assets\/([\w-]+\.png)"/g, (_, name) => 'href="' + data(name) + '"')
   .replace('<link rel="stylesheet" href="style.css" />', () => '<style>' + style + '</style>')
   .replace(
     /<script src="combat.js">[\s\S]*?<\/body>/,
