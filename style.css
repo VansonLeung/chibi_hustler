@@ -64,8 +64,14 @@ svg {
   height: 100dvh;
   width: 100vw;
   position: relative;
+  transform-origin: top left;
+  touch-action: manipulation;
   overflow: hidden;
   background: #231239;
+}
+#game.playing {
+  touch-action: none;
+  -webkit-touch-callout: none;
 }
 #cover,
 canvas {
@@ -426,7 +432,6 @@ kbd {
     bottom: var(--edge);
     font-size: var(--unit);
     pointer-events: none;
-    -webkit-touch-callout: none;
   }
   #touch button {
     pointer-events: auto;

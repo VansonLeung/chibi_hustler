@@ -175,7 +175,24 @@ document.addEventListener('fullscreenchange', () => {
   if (document.fullscreenElement) icon('fullscreen', 'shrink', 'Exit fullscreen');
   else icon('fullscreen', 'expand', 'Enter fullscreen');
 });
+// Some mobile browsers can magnify the page even with a locked viewport.
+// Keep the entire fight and its controls inside the visible portion.
+function fitZoomedGame() {
+  const view = window.visualViewport;
+  const game = $('game');
+  if (battle && touchUI.matches && view?.scale > 1.01) {
+    const x = view.width / game.clientWidth;
+    const y = view.height / game.clientHeight;
+    game.style.transform = `translate(${view.pageLeft}px, ${view.pageTop}px) scale(${x}, ${y})`;
+  } else {
+    game.style.transform = '';
+  }
+}
+window.visualViewport?.addEventListener('resize', fitZoomedGame);
+window.visualViewport?.addEventListener('scroll', fitZoomedGame);
 function resize() {
+  // Measure the HUD and the controls in the same unscaled space as the canvas.
+  $('game').style.transform = '';
   if (!battle || touchUI.matches) {
     canvas.style.width = canvas.style.height = '';
     if (mode === 'playing') {
@@ -189,6 +206,7 @@ function resize() {
         parseFloat(style.getPropertyValue('--safe-top')) || 0,
       );
     }
+    fitZoomedGame();
     return;
   }
   arenaView = null;
@@ -508,6 +526,14 @@ const bindings = {
 };
 const touchButtons = document.querySelectorAll('#touch [data-key]');
 const steer = $('steer');
+// Pointer events already handle each combat input. Cancel the browser's
+// native taps separately while leaving click-based toolbar buttons alone.
+function preventGameZoom(e) {
+  if (mode === 'playing' && e.cancelable && !$('tools').contains(e.target)) e.preventDefault();
+}
+for (const event of ['touchstart', 'touchend', 'gesturestart', 'dblclick']) {
+  $('game').addEventListener(event, preventGameZoom, { passive: false });
+}
 function isDirection(key) {
   return key === 'left' || key === 'right';
 }
